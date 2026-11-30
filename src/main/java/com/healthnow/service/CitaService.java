@@ -3,12 +3,15 @@ package com.healthnow.service;
 
 import com.healthnow.domain.Cita;
 import com.healthnow.domain.Usuario;
+import com.healthnow.domain.Rol;
 import com.healthnow.repository.CitaRepository;
 import com.healthnow.repository.UsuarioRepository;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,6 +28,10 @@ public class CitaService {
         this.citaRepository = citaRepository;
         this.usuarioRepository = usuarioRepository;
     }
+
+    // =========================================
+    // LISTAR CITAS
+    // =========================================
 
     @Transactional(readOnly = true)
     public List<Cita> listarPorPaciente(Integer idPaciente) {
@@ -60,6 +67,10 @@ public class CitaService {
                         idDoctor, "PENDIENTE");
     }
 
+    // =========================================
+    // BUSCAR CITA
+    // =========================================
+
     @Transactional(readOnly = true)
     public Cita buscarPorId(Integer idCita) {
 
@@ -68,6 +79,10 @@ public class CitaService {
                         new IllegalArgumentException(
                                 "La cita no existe."));
     }
+
+    // =========================================
+    // VALIDAR DISPONIBILIDAD
+    // =========================================
 
     @Transactional(readOnly = true)
     public boolean horarioDisponible(
@@ -79,6 +94,10 @@ public class CitaService {
                 .existsByDoctor_IdUsuarioAndFechaAndHoraAndEstadoNot(
                         idDoctor, fecha, hora, "CANCELADA");
     }
+
+    // =========================================
+    // AGENDAR CITA
+    // =========================================
 
     @Transactional
     public Cita agendar(
@@ -94,6 +113,7 @@ public class CitaService {
 
         validarRol(paciente, "PACIENTE");
         validarRol(doctor, "DOCTOR");
+
         validarFechaHora(fecha, hora);
         validarMotivo(motivo);
         validarModalidad(modalidad);
@@ -116,6 +136,10 @@ public class CitaService {
         return citaRepository.save(cita);
     }
 
+    // =========================================
+    // EDITAR CITA
+    // =========================================
+
     @Transactional
     public Cita editar(
             Integer idCita,
@@ -135,6 +159,7 @@ public class CitaService {
         validarModalidad(modalidad);
 
         Usuario doctor = obtenerUsuario(idDoctor);
+
         validarRol(doctor, "DOCTOR");
 
         boolean ocupado = citaRepository
@@ -156,6 +181,10 @@ public class CitaService {
         return citaRepository.save(cita);
     }
 
+    // =========================================
+    // CANCELAR CITA
+    // =========================================
+
     @Transactional
     public void cancelar(Integer idCita, Integer idPaciente) {
 
@@ -169,10 +198,15 @@ public class CitaService {
         citaRepository.save(cita);
     }
 
+    // =========================================
+    // CONFIRMAR CITA
+    // =========================================
+
     @Transactional
     public void confirmarCita(Integer idCita, Integer idDoctor) {
 
         Usuario doctor = obtenerUsuario(idDoctor);
+
         validarRol(doctor, "DOCTOR");
 
         Cita cita = buscarPorId(idCita);
@@ -192,6 +226,10 @@ public class CitaService {
         citaRepository.save(cita);
     }
 
+    // =========================================
+    // CAMBIAR ESTADO DE CITA
+    // =========================================
+
     @Transactional
     public void cambiarEstadoCita(
             Integer idCita,
@@ -199,6 +237,7 @@ public class CitaService {
             String nuevoEstado) {
 
         Usuario doctor = obtenerUsuario(idDoctor);
+
         validarRol(doctor, "DOCTOR");
 
         Cita cita = buscarPorId(idCita);
@@ -250,6 +289,10 @@ public class CitaService {
         citaRepository.save(cita);
     }
 
+    // =========================================
+    // OBTENER USUARIO
+    // =========================================
+
     private Usuario obtenerUsuario(Integer idUsuario) {
 
         return usuarioRepository.findById(idUsuario)
@@ -258,21 +301,32 @@ public class CitaService {
                                 "El usuario no existe."));
     }
 
+    // =========================================
+    // VALIDAR ROL CON LA NUEVA RELACIÓN
+    // =========================================
+
     private void validarRol(Usuario usuario, String rol) {
 
-        if (usuario.getRol() == null
-                || !rol.equalsIgnoreCase(usuario.getRol().toString())) {
+        boolean tieneRol = usuario.getRoles() != null
+                && usuario.getRoles().stream()
+                        .anyMatch(r ->
+                                r.getNombre() != null
+                                && r.getNombre().equalsIgnoreCase(rol));
 
+        if (!tieneRol) {
             throw new IllegalArgumentException(
                     "El usuario no tiene el rol requerido: " + rol);
         }
 
-        if (!Boolean.TRUE.equals(usuario.isActivo())) {
-
+        if (!usuario.isActivo()) {
             throw new IllegalArgumentException(
                     "El usuario está inactivo.");
         }
     }
+
+    // =========================================
+    // VALIDAR FECHA Y HORA
+    // =========================================
 
     private void validarFechaHora(
             LocalDate fecha,
@@ -291,20 +345,26 @@ public class CitaService {
         }
     }
 
+    // =========================================
+    // VALIDAR MOTIVO
+    // =========================================
+
     private void validarMotivo(String motivo) {
 
         if (motivo == null || motivo.isBlank()) {
-
             throw new IllegalArgumentException(
                     "Debe ingresar el motivo de la cita.");
         }
 
         if (motivo.length() > 500) {
-
             throw new IllegalArgumentException(
                     "El motivo no puede superar 500 caracteres.");
         }
     }
+
+    // =========================================
+    // VALIDAR MODALIDAD
+    // =========================================
 
     private void validarModalidad(String modalidad) {
 
@@ -317,6 +377,10 @@ public class CitaService {
         }
     }
 
+    // =========================================
+    // VALIDAR PROPIETARIO DE LA CITA
+    // =========================================
+
     private void validarPropietario(
             Cita cita,
             Integer idPaciente) {
@@ -328,6 +392,10 @@ public class CitaService {
                     "No tiene permiso para modificar esta cita.");
         }
     }
+
+    // =========================================
+    // VALIDAR ESTADO EDITABLE
+    // =========================================
 
     private void validarEstadoEditable(Cita cita) {
 

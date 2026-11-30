@@ -1,6 +1,8 @@
+
 package com.healthnow.config;
 
 import com.healthnow.service.UsuarioDetailsService;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -14,10 +16,18 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    // ==========================================
+    // CIFRADO DE CONTRASEÑAS
+    // ==========================================
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
+    // ==========================================
+    // AUTENTICACIÓN
+    // ==========================================
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider(
@@ -32,6 +42,10 @@ public class SecurityConfig {
         return provider;
     }
 
+    // ==========================================
+    // CONFIGURACIÓN DE SEGURIDAD
+    // ==========================================
+
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -43,6 +57,7 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
+                // Rutas públicas
                 .requestMatchers(
                     "/",
                     "/login",
@@ -54,22 +69,27 @@ public class SecurityConfig {
                     "/favicon.ico"
                 ).permitAll()
 
+                // Administración
                 .requestMatchers("/admin/**")
-                .hasRole("ADMIN")
+                    .hasRole("ADMIN")
 
+                // Médicos
                 .requestMatchers("/doctor/**")
-                .hasRole("DOCTOR")
+                    .hasRole("DOCTOR")
 
+                // Pacientes
                 .requestMatchers("/paciente/**")
-                .hasRole("PACIENTE")
+                    .hasRole("PACIENTE")
 
-                // Perfil propio: cualquier rol con sesión iniciada
+                // Perfil
                 .requestMatchers("/perfil/**")
-                .hasAnyRole("ADMIN", "DOCTOR", "PACIENTE")
+                    .hasAnyRole("ADMIN", "DOCTOR", "PACIENTE")
 
+                // Especialidades
                 .requestMatchers("/especialidad/**")
-                .hasAnyRole("ADMIN", "DOCTOR", "PACIENTE")
+                    .hasAnyRole("ADMIN", "DOCTOR", "PACIENTE")
 
+                // Operaciones exclusivas de pacientes
                 .requestMatchers(
                     "/cita/agendar",
                     "/cita/guardar",
@@ -78,12 +98,15 @@ public class SecurityConfig {
                     "/cita/cancelar/**"
                 ).hasRole("PACIENTE")
 
+                // Consultas de citas
                 .requestMatchers("/cita/**")
-                .hasAnyRole("PACIENTE", "DOCTOR")
+                    .hasAnyRole("PACIENTE", "DOCTOR")
 
+                // Cualquier otra ruta requiere autenticación
                 .anyRequest().authenticated()
             )
 
+            // Inicio de sesión
             .formLogin(form -> form
                 .loginPage("/login")
                 .loginProcessingUrl("/login")
@@ -100,6 +123,7 @@ public class SecurityConfig {
                 .permitAll()
             )
 
+            // Cierre de sesión
             .logout(logout -> logout
                 .logoutSuccessUrl("/login?logout")
                 .permitAll()
