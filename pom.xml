@@ -43,6 +43,12 @@
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
+        <!-- Envío de correos electrónicos -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Aplicación web Spring MVC -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -111,7 +117,7 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Firebase Admin SDK: una sola declaración -->
+        <!-- Firebase Admin SDK -->
         <dependency>
             <groupId>com.google.firebase</groupId>
             <artifactId>firebase-admin</artifactId>
