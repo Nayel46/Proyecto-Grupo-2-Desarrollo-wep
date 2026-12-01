@@ -1,7 +1,11 @@
-
 package com.healthnow.service;
 
 import com.healthnow.domain.Usuario;
+import com.healthnow.domain.Rol;
+
+import java.util.stream.Collectors;
+
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -32,7 +36,16 @@ public class UsuarioDetailsService implements UserDetailsService {
 
         return User.withUsername(usuario.getUsername())
                 .password(usuario.getPassword())
-                .roles(usuario.getRol())
+
+                // Cargar todos los roles del usuario
+                .authorities(
+                    usuario.getRoles().stream()
+                        .map(Rol::getNombre)
+                        .map(nombre -> "ROLE_" + nombre.toUpperCase())
+                        .map(SimpleGrantedAuthority::new)
+                        .collect(Collectors.toSet())
+                )
+
                 .disabled(!usuario.isActivo())
                 .build();
     }

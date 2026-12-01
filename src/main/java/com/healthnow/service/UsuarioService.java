@@ -2,11 +2,17 @@
 package com.healthnow.service;
 
 import com.healthnow.domain.Especialidad;
+import com.healthnow.domain.Rol;
 import com.healthnow.domain.Usuario;
 import com.healthnow.repository.EspecialidadRepository;
+import com.healthnow.repository.RolRepository;
 import com.healthnow.repository.UsuarioRepository;
+
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,23 +22,32 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final EspecialidadRepository especialidadRepository;
+    private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             EspecialidadRepository especialidadRepository,
+            RolRepository rolRepository,
             PasswordEncoder passwordEncoder) {
 
         this.usuarioRepository = usuarioRepository;
         this.especialidadRepository = especialidadRepository;
+        this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
+    // ==========================================
+    // CONSULTAS DE USUARIOS
+    // ==========================================
+
     @Transactional(readOnly = true)
     public List<Usuario> getUsuarios(boolean activo) {
+
         if (activo) {
             return usuarioRepository.findByActivoTrue();
         }
+
         return usuarioRepository.findAll();
     }
 
@@ -46,17 +61,112 @@ public class UsuarioService {
         return usuarioRepository.findByUsername(username);
     }
 
+    // ==========================================
+    // REGISTRO DE USUARIOS
+    // ==========================================
+
     @Transactional
     public Usuario registrarUsuario(Usuario usuario) {
 
-        usuario.setRol("PACIENTE");
+        validarNuevoUsuario(usuario);
+
+        Rol rolPaciente = obtenerRol("PACIENTE");
+
+        usuario.setIdUsuario(null);
+        usuario.setRoles(new HashSet<>(Set.of(rolPaciente)));
         usuario.setActivo(true);
+        usuario.setEspecialidad(null);
+        usuario.setDescripcionMedica(null);
 
         usuario.setPassword(
                 passwordEncoder.encode(usuario.getPassword())
         );
 
         return usuarioRepository.save(usuario);
+    }
+
+    @Transactional
+    public Usuario registrarUsuarioAdministracion(
+            Usuario usuario,
+            String rol) {
+
+        return registrarUsuarioAdministracion(
+                usuario,
+                rol,
+                null,
+                null
+        );
+    }
+
+    @Transactional
+    public Usuario registrarUsuarioAdministracion(
+            Usuario usuario,
+            String nombreRol,
+            Integer idEspecialidad,
+            String descripcion) {
+
+        String rolNormalizado = normalizarRol(nombreRol);
+
+        if (!rolNormalizado.equals("PACIENTE")
+                && !rolNormalizado.equals("DOCTOR")) {
+
+            throw new IllegalArgumentException(
+                    "El rol seleccionado no es válido."
+            );
+        }
+
+        validarNuevoUsuario(usuario);
+
+        Rol rol = obtenerRol(rolNormalizado);
+
+        Especialidad especialidad = null;
+
+        if (rolNormalizado.equals("DOCTOR")) {
+            especialidad = validarEspecialidad(idEspecialidad);
+        }
+
+        usuario.setIdUsuario(null);
+        usuario.setRoles(new HashSet<>(Set.of(rol)));
+        usuario.setActivo(true);
+        usuario.setEspecialidad(especialidad);
+        usuario.setDescripcionMedica(descripcion);
+
+        usuario.setPassword(
+                passwordEncoder.encode(usuario.getPassword())
+        );
+
+        return usuarioRepository.save(usuario);
+    }
+
+    // ==========================================
+    // PACIENTES Y MÉDICOS
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public List<Usuario> getPacientes() {
+
+        return usuarioRepository
+                .findDistinctByRoles_NombreAndActivoTrueOrderByNombreAscApellidosAsc(
+                        "PACIENTE"
+                );
+    }
+
+    @Transactional(readOnly = true)
+    public List<Usuario> getMedicos() {
+
+        return usuarioRepository
+                .findDistinctByRoles_NombreAndActivoTrueOrderByNombreAscApellidosAsc(
+                        "DOCTOR"
+                );
+    }
+
+    @Transactional(readOnly = true)
+    public List<Usuario> getUsuariosPorRol(String nombreRol) {
+
+        return usuarioRepository
+                .findDistinctByRoles_NombreOrderByNombreAscApellidosAsc(
+                        normalizarRol(nombreRol)
+                );
     }
 
     @Transactional(readOnly = true)
@@ -71,17 +181,57 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public String obtenerEspecialidadDoctor(Integer idUsuario) {
 
-        return usuarioRepository.obtenerEspecialidadDoctor(
-                idUsuario
-        );
+        return usuarioRepository.obtenerEspecialidadDoctor(idUsuario);
     }
+
+    @Transactional(readOnly = true)
+    public Integer obtenerIdEspecialidadMedico(Integer idUsuario) {
+
+        return usuarioRepository.obtenerIdEspecialidadMedico(idUsuario);
+    }
+
+    // ==========================================
+    // ESPECIALIDADES
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public List<Especialidad> getEspecialidadesActivas() {
+
+        return especialidadRepository.findByActivoTrue();
+    }
+
+    @Transactional
+    public void actualizarEspecialidadMedico(
+            Integer idUsuario,
+            Integer idEspecialidad) {
+
+        Usuario usuario = obtenerUsuarioAdministrable(idUsuario);
+
+        if (!tieneRol(usuario, "DOCTOR")) {
+            throw new IllegalArgumentException(
+                    "El usuario seleccionado no es médico."
+            );
+        }
+
+        Especialidad especialidad =
+                validarEspecialidad(idEspecialidad);
+
+        usuario.setEspecialidad(especialidad);
+
+        usuarioRepository.save(usuario);
+    }
+
+    // ==========================================
+    // ACTUALIZAR PERFIL PERSONAL
+    // ==========================================
 
     @Transactional
     public Usuario actualizarPerfil(
             String username,
             Usuario datosActualizados) {
 
-        Usuario usuario = usuarioRepository.findByUsername(username);
+        Usuario usuario =
+                usuarioRepository.findByUsername(username);
 
         if (usuario == null) {
             throw new IllegalArgumentException(
@@ -91,19 +241,10 @@ public class UsuarioService {
 
         validarDatosPersonales(datosActualizados);
 
-        Usuario correoExistente =
-                usuarioRepository.findByCorreo(
-                        datosActualizados.getCorreo()
-                );
-
-        if (correoExistente != null
-                && !correoExistente.getIdUsuario()
-                        .equals(usuario.getIdUsuario())) {
-
-            throw new IllegalArgumentException(
-                    "El correo electrónico ya está registrado."
-            );
-        }
+        validarCorreoDisponible(
+                datosActualizados.getCorreo(),
+                usuario.getIdUsuario()
+        );
 
         usuario.setNombre(datosActualizados.getNombre().trim());
         usuario.setApellidos(datosActualizados.getApellidos().trim());
@@ -113,130 +254,9 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    @Transactional(readOnly = true)
-    public List<Usuario> getPacientes() {
-
-        return usuarioRepository
-                .findByRolAndActivoTrueOrderByNombreAscApellidosAsc(
-                        "PACIENTE"
-                );
-    }
-
-    @Transactional(readOnly = true)
-    public List<Usuario> getMedicos() {
-
-        return usuarioRepository
-                .findByRolAndActivoTrueOrderByNombreAscApellidosAsc(
-                        "DOCTOR"
-                );
-    }
-
-    @Transactional(readOnly = true)
-    public List<Usuario> getUsuariosPorRol(String rol) {
-
-        return usuarioRepository
-                .findByRolOrderByNombreAscApellidosAsc(rol);
-    }
-
-    @Transactional(readOnly = true)
-    public Integer obtenerIdEspecialidadMedico(Integer idUsuario) {
-
-        return usuarioRepository.obtenerIdEspecialidadMedico(
-                idUsuario
-        );
-    }
-    
-    @Transactional
-    public void actualizarEspecialidadMedico(Integer idUsuario, Integer idEspecialidad){
-    
-        Usuario usuario = obtenerUsuarioAdministrable(idUsuario);
-
-        if(!"DOCTOR".equals(usuario.getRol())){
-            throw new IllegalArgumentException("El usuario seleccionado no es médico.");
-            }
-
-        validarEspecialidad(idEspecialidad);
-
-        int actualizados = usuarioRepository.actualizarSoloEspecialidadMedico(idUsuario, idEspecialidad);
-
-        if(actualizados == 0){
-            throw new IllegalArgumentException("No se pudo actualizar la especialidad del médico");
-            }
-
-    }
-    @Transactional(readOnly = true)
-    public List<Especialidad> getEspecialidadesActivas() {
-
-        return especialidadRepository.findByActivoTrue();
-    }
-
-    @Transactional
-    public Usuario registrarUsuarioAdministracion(
-            Usuario usuario,
-            String rol) {
-
-        if (!"PACIENTE".equals(rol)) {
-            throw new IllegalArgumentException(
-                    "Para registrar un médico debe seleccionar una especialidad."
-            );
-        }
-
-        validarNuevoUsuario(usuario);
-
-        usuario.setIdUsuario(null);
-        usuario.setRol("PACIENTE");
-        usuario.setActivo(true);
-
-        usuario.setPassword(
-                passwordEncoder.encode(usuario.getPassword())
-        );
-
-        return usuarioRepository.save(usuario);
-    }
-
-    @Transactional
-    public Usuario registrarUsuarioAdministracion(
-            Usuario usuario,
-            String rol,
-            Integer idEspecialidad,
-            String descripcion) {
-
-        if (!"PACIENTE".equals(rol)
-                && !"DOCTOR".equals(rol)) {
-
-            throw new IllegalArgumentException(
-                    "El rol seleccionado no es válido."
-            );
-        }
-
-        validarNuevoUsuario(usuario);
-
-        if ("DOCTOR".equals(rol)) {
-            validarEspecialidad(idEspecialidad);
-        }
-
-        usuario.setIdUsuario(null);
-        usuario.setRol(rol);
-        usuario.setActivo(true);
-
-        usuario.setPassword(
-                passwordEncoder.encode(usuario.getPassword())
-        );
-
-        Usuario usuarioGuardado =
-                usuarioRepository.saveAndFlush(usuario);
-
-        if ("DOCTOR".equals(rol)) {
-
-            usuarioRepository.registrarEspecialidadMedico(
-                    usuarioGuardado.getIdUsuario(),
-                    idEspecialidad,
-                    descripcion
-            );
-        }
-
-        return usuarioGuardado;
-    }
+    // ==========================================
+    // MODIFICAR USUARIO DESDE ADMINISTRACIÓN
+    // ==========================================
 
     @Transactional
     public Usuario modificarUsuarioAdministracion(
@@ -246,6 +266,7 @@ public class UsuarioService {
         Usuario usuario = obtenerUsuarioAdministrable(idUsuario);
 
         validarDatosPersonales(datosActualizados);
+
         validarCorreoDisponible(
                 datosActualizados.getCorreo(),
                 idUsuario
@@ -256,6 +277,7 @@ public class UsuarioService {
         usuario.setCorreo(datosActualizados.getCorreo().trim());
         usuario.setTelefono(datosActualizados.getTelefono());
 
+        // Se conservan los roles, la contraseña y la especialidad.
         return usuarioRepository.save(usuario);
     }
 
@@ -269,13 +291,19 @@ public class UsuarioService {
         Usuario usuario = obtenerUsuarioAdministrable(idUsuario);
 
         validarDatosPersonales(datosActualizados);
+
         validarCorreoDisponible(
                 datosActualizados.getCorreo(),
                 idUsuario
         );
 
-        if ("DOCTOR".equals(usuario.getRol())) {
-            validarEspecialidad(idEspecialidad);
+        if (tieneRol(usuario, "DOCTOR")) {
+
+            Especialidad especialidad =
+                    validarEspecialidad(idEspecialidad);
+
+            usuario.setEspecialidad(especialidad);
+            usuario.setDescripcionMedica(descripcion);
         }
 
         usuario.setNombre(datosActualizados.getNombre().trim());
@@ -283,30 +311,12 @@ public class UsuarioService {
         usuario.setCorreo(datosActualizados.getCorreo().trim());
         usuario.setTelefono(datosActualizados.getTelefono());
 
-        Usuario usuarioGuardado =
-                usuarioRepository.save(usuario);
-
-        if ("DOCTOR".equals(usuario.getRol())) {
-
-            int actualizados =
-                    usuarioRepository.modificarEspecialidadMedico(
-                            idUsuario,
-                            idEspecialidad,
-                            descripcion
-                    );
-
-            if (actualizados == 0) {
-
-                usuarioRepository.registrarEspecialidadMedico(
-                        idUsuario,
-                        idEspecialidad,
-                        descripcion
-                );
-            }
-        }
-
-        return usuarioGuardado;
+        return usuarioRepository.save(usuario);
     }
+
+    // ==========================================
+    // DESACTIVAR USUARIO
+    // ==========================================
 
     @Transactional
     public void desactivarUsuario(Integer idUsuario) {
@@ -318,6 +328,45 @@ public class UsuarioService {
         usuarioRepository.save(usuario);
     }
 
+    // ==========================================
+    // VALIDACIONES Y MÉTODOS AUXILIARES
+    // ==========================================
+
+    private Rol obtenerRol(String nombreRol) {
+
+        String nombre = normalizarRol(nombreRol);
+
+        return rolRepository.findByNombre(nombre)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "No existe el rol: " + nombre
+                        )
+                );
+    }
+
+    private String normalizarRol(String nombreRol) {
+
+        if (nombreRol == null || nombreRol.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Debe especificar un rol."
+            );
+        }
+
+        return nombreRol.trim().toUpperCase();
+    }
+
+    private boolean tieneRol(Usuario usuario, String nombreRol) {
+
+        if (usuario.getRoles() == null) {
+            return false;
+        }
+
+        return usuario.getRoles().stream()
+                .anyMatch(rol ->
+                        rol.getNombre().equalsIgnoreCase(nombreRol)
+                );
+    }
+
     private Usuario obtenerUsuarioAdministrable(Integer idUsuario) {
 
         Usuario usuario = usuarioRepository.findById(idUsuario)
@@ -327,8 +376,8 @@ public class UsuarioService {
                         )
                 );
 
-        if (!"PACIENTE".equals(usuario.getRol())
-                && !"DOCTOR".equals(usuario.getRol())) {
+        if (!tieneRol(usuario, "PACIENTE")
+                && !tieneRol(usuario, "DOCTOR")) {
 
             throw new IllegalArgumentException(
                     "Este usuario no puede administrarse desde esta sección."
@@ -338,7 +387,7 @@ public class UsuarioService {
         return usuario;
     }
 
-    private void validarEspecialidad(Integer idEspecialidad) {
+    private Especialidad validarEspecialidad(Integer idEspecialidad) {
 
         if (idEspecialidad == null) {
             throw new IllegalArgumentException(
@@ -359,6 +408,8 @@ public class UsuarioService {
                     "La especialidad seleccionada no está activa."
             );
         }
+
+        return especialidad;
     }
 
     private void validarNuevoUsuario(Usuario usuario) {
@@ -367,21 +418,25 @@ public class UsuarioService {
 
         if (usuario.getUsername() == null
                 || usuario.getUsername().isBlank()
-                || usuario.getUsername().length() > 30) {
+                || usuario.getUsername().trim().length() > 30) {
 
             throw new IllegalArgumentException(
                     "Ingrese un nombre de usuario válido."
             );
         }
 
+        usuario.setUsername(usuario.getUsername().trim());
+
         if (usuario.getCedula() == null
                 || usuario.getCedula().isBlank()
-                || usuario.getCedula().length() > 30) {
+                || usuario.getCedula().trim().length() > 30) {
 
             throw new IllegalArgumentException(
                     "Ingrese una cédula válida."
             );
         }
+
+        usuario.setCedula(usuario.getCedula().trim());
 
         if (usuario.getPassword() == null
                 || usuario.getPassword().isBlank()) {
@@ -436,7 +491,7 @@ public class UsuarioService {
             );
         }
 
-        if (!usuario.getCorreo().matches(
+        if (!usuario.getCorreo().trim().matches(
                 "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
 
             throw new IllegalArgumentException(
@@ -450,7 +505,7 @@ public class UsuarioService {
             Integer idUsuario) {
 
         Usuario existente =
-                usuarioRepository.findByCorreo(correo);
+                usuarioRepository.findByCorreo(correo.trim());
 
         if (existente != null
                 && (idUsuario == null

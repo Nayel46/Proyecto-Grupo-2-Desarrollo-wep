@@ -7,9 +7,11 @@ import com.healthnow.domain.Usuario;
 import com.healthnow.repository.UsuarioRepository;
 import com.healthnow.service.CitaService;
 import com.healthnow.service.EspecialidadService;
+
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,35 +33,47 @@ public class IndexController {
         this.usuarioRepository = usuarioRepository;
     }
 
+    // =========================================
+    // PÁGINA PRINCIPAL
+    // =========================================
+
     @GetMapping("/")
     public String cargarPaginaInicio(
             Model model,
             Principal principal) {
 
         // ESPECIALIDADES
+
         List<Especialidad> especialidades =
                 especialidadService.getEspecialidades();
 
         model.addAttribute("especialidades", especialidades);
+
         model.addAttribute(
                 "totalEspecialidades",
                 especialidades.size()
         );
 
         // USUARIO QUE INICIÓ SESIÓN
+
         if (principal != null) {
 
             Usuario usuario =
                     usuarioRepository.findByUsername(
-                            principal.getName());
+                            principal.getName()
+                    );
 
             if (usuario != null) {
 
                 model.addAttribute("usuarioActual", usuario);
-                model.addAttribute("rolActual", usuario.getRol());
+
+                String rolActual = obtenerRolPrincipal(usuario);
+
+                model.addAttribute("rolActual", rolActual);
 
                 // INFORMACIÓN DEL PANEL MÉDICO
-                if ("DOCTOR".equalsIgnoreCase(usuario.getRol())) {
+
+                if (tieneRol(usuario, "DOCTOR")) {
 
                     Integer idDoctor = usuario.getIdUsuario();
 
@@ -100,13 +114,54 @@ public class IndexController {
         return "index";
     }
 
-    // PAGINA INDEPENDIENTE DE CONTACTO
+    // =========================================
+    // VERIFICAR SI TIENE UN ROL
+    // =========================================
+
+    private boolean tieneRol(Usuario usuario, String nombreRol) {
+
+        return usuario.getRoles() != null
+                && usuario.getRoles().stream()
+                        .anyMatch(rol ->
+                                rol.getNombre() != null
+                                && rol.getNombre().equalsIgnoreCase(nombreRol)
+                        );
+    }
+
+    // =========================================
+    // OBTENER ROL PRINCIPAL PARA LA VISTA
+    // =========================================
+
+    private String obtenerRolPrincipal(Usuario usuario) {
+
+        if (tieneRol(usuario, "ADMIN")) {
+            return "ADMIN";
+        }
+
+        if (tieneRol(usuario, "DOCTOR")) {
+            return "DOCTOR";
+        }
+
+        if (tieneRol(usuario, "PACIENTE")) {
+            return "PACIENTE";
+        }
+
+        return "";
+    }
+
+    // =========================================
+    // CONTACTO
+    // =========================================
+
     @GetMapping("/contacto")
     public String mostrarContacto() {
         return "contacto";
     }
 
-    // PAGINA INDEPENDIENTE SOBRE NOSOTROS
+    // =========================================
+    // SOBRE NOSOTROS
+    // =========================================
+
     @GetMapping("/sobre-nosotros")
     public String mostrarSobreNosotros() {
         return "sobre-nosotros";
