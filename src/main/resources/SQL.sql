@@ -241,6 +241,9 @@ BEGIN
         INNER JOIN rol r
             ON r.nombre = u.rol;
 
+        ALTER TABLE usuario
+        DROP COLUMN rol;
+
     END IF;
 
 
