@@ -1,110 +1,275 @@
+
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
-    <head th:replace="~{general/fragmentos :: head}"></head>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
 
-    <body>
-        <header th:replace="~{general/fragmentos :: header}"></header>
+<head th:replace="~{general/fragmentos :: head}"></head>
 
-        <main class="contenido">
+<body>
 
-            <section class="informacion-personal">
+<header th:replace="~{general/fragmentos :: header}"></header>
 
-                <h1 class="titulo-perfil">Editar usuario</h1>
-                <hr class="linea-perfil">
+<style>
+    .formulario-editar {
+        background: white;
+        padding: 35px 40px;
+        border-radius: 12px;
+        border: 1px solid #dce6f0;
+        max-width: 1000px;
+        margin: 30px auto;
+    }
 
-                <p>Modifique la información personal del usuario.</p>
+    .titulo-editar {
+        font-size: 24px;
+        font-weight: bold;
+        color: #24364b;
+        margin-bottom: 15px;
+    }
 
-                <div th:if="${error != null}"
-                     class="mensaje-error"
-                     th:text="${error}">
+    .linea-editar {
+        border: none;
+        border-top: 1px solid #dce6f0;
+        margin-bottom: 25px;
+    }
+
+    .descripcion-editar {
+        color: #526578;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
+
+    .contenedor-campos {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .campo {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .campo label {
+        font-size: 13px;
+        font-weight: bold;
+        color: #24364b;
+    }
+
+    .campo input,
+    .campo select,
+    .campo textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #dce6f0;
+        border-radius: 8px;
+        font-size: 14px;
+        color: #24364b;
+        background: white;
+    }
+
+    .campo input:focus,
+    .campo select:focus,
+    .campo textarea:focus {
+        outline: none;
+        border-color: #1766a4;
+        box-shadow: 0 0 0 2px rgba(23,102,164,.12);
+    }
+
+    .campo input[readonly] {
+        background: #f1f5f9;
+        color: #526578;
+    }
+
+    .mensaje-error {
+        background: #fdeaea;
+        color: #a12d2d;
+        padding: 15px 20px;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+
+    .acciones-formulario {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 35px;
+        flex-wrap: wrap;
+    }
+
+    .boton-guardar {
+        background: #1766a4;
+        color: white;
+        padding: 13px 35px;
+        border: none;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .boton-guardar:hover {
+        background: #125284;
+    }
+
+    .boton-cancelar {
+        display: inline-block;
+        background: #edf2f7;
+        color: #42566c;
+        padding: 13px 35px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .boton-cancelar:hover {
+        background: #dce6f0;
+    }
+
+    @media (max-width: 768px) {
+        .formulario-editar {
+            padding: 25px 18px;
+            margin: 20px 12px;
+        }
+
+        .contenedor-campos {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="contenido">
+
+    <section class="formulario-editar">
+
+        <h1 class="titulo-editar">
+            Editar usuario
+        </h1>
+
+        <hr class="linea-editar">
+
+        <p class="descripcion-editar">
+            Modifique la información personal del usuario.
+        </p>
+
+        <div th:if="${error != null}"
+             class="mensaje-error"
+             th:text="${error}">
+        </div>
+
+        <form th:action="@{/admin/usuarios/{id}/editar(id=${usuario.idUsuario})}"
+              th:object="${usuario}"
+              method="post">
+
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="contenedor-campos">
+
+                <div class="campo">
+                    <label for="nombre">Nombre</label>
+                    <input type="text"
+                           id="nombre"
+                           th:field="*{nombre}"
+                           maxlength="60"
+                           required>
                 </div>
 
-                <form th:action="@{/admin/usuarios/{id}/editar(id=${usuario.idUsuario})}"
-                      th:object="${usuario}"
-                      method="post">
+                <div class="campo">
+                    <label for="apellidos">Apellidos</label>
+                    <input type="text"
+                           id="apellidos"
+                           th:field="*{apellidos}"
+                           maxlength="100"
+                           required>
+                </div>
 
-                    <div class="contenedor-datos">
+                <div class="campo">
+                    <label for="cedula">Cédula</label>
+                    <input type="text"
+                           id="cedula"
+                           th:field="*{cedula}"
+                           readonly>
+                </div>
 
-                        <div class="tarjeta-dato form-field">
-                            <label for="nombre" class="form-label">Nombre</label>
-                            <input type="text" th:field="*{nombre}"
-                                   maxlength="60" required class="form-control">
-                        </div>
+                <div class="campo">
+                    <label for="username">Nombre de usuario</label>
+                    <input type="text"
+                           id="username"
+                           th:field="*{username}"
+                           readonly>
+                </div>
 
-                        <div class="tarjeta-dato form-field">
-                            <label for="apellidos" class="form-label">Apellidos</label>
-                            <input type="text" th:field="*{apellidos}"
-                                   maxlength="100" required class="form-control">
-                        </div>
+                <div class="campo">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email"
+                           id="correo"
+                           th:field="*{correo}"
+                           maxlength="150"
+                           required>
+                </div>
 
-                        <div class="tarjeta-dato form-field">
-                            <label for="cedula" class="form-label">Cédula</label>
-                            <input type="text" th:field="*{cedula}"
-                                   readonly class="form-control">
-                        </div>
+                <div class="campo">
+                    <label for="telefono">Teléfono</label>
+                    <input type="text"
+                           id="telefono"
+                           th:field="*{telefono}"
+                           maxlength="25">
+                </div>
 
-                        <div class="tarjeta-dato form-field">
-                            <label for="username" class="form-label">Nombre de usuario</label>
-                            <input type="text" th:field="*{username}"
-                                   readonly class="form-control">
-                        </div>
+                <div class="campo"
+                     th:if="${especialidades != null}">
 
-                        <div class="tarjeta-dato form-field">
-                            <label for="correo" class="form-label">Correo electrónico</label>
-                            <input type="email" th:field="*{correo}"
-                                   maxlength="150" required class="form-control">
-                        </div>
+                    <label for="idEspecialidad">
+                        Especialidad médica
+                    </label>
 
-                        <div class="tarjeta-dato form-field">
-                            <label for="telefono" class="form-label">Teléfono</label>
-                            <input type="text" th:field="*{telefono}"
-                                   maxlength="25" class="form-control">
-                        </div>
+                    <select id="idEspecialidad"
+                            name="idEspecialidad"
+                            required>
 
-                        <div class="tarjeta-dato form-field">
-                            <label for="rol" class="form-label">Rol</label>
-                            <input type="text" th:field="*{rol}"
-                                   readonly class="form-control">
-                        </div>
+                        <option value="">
+                            Seleccione una especialidad
+                        </option>
 
-                        <div class="tarjeta-dato form-field"
-                             th:if="${usuario.rol == 'DOCTOR'}">
+                        <option th:each="especialidad : ${especialidades}"
+                                th:value="${especialidad.idEspecialidad}"
+                                th:text="${especialidad.nombre}"
+                                th:selected="${especialidad.idEspecialidad == idEspecialidad}">
+                        </option>
 
-                            <label for="idEspecialidad" class="form-label">Especialidad</label>
+                    </select>
 
-                            <select id="idEspecialidad" name="idEspecialidad"
-                                    class="form-control" required>
+                </div>
 
-                                <option value="">Seleccione una especialidad</option>
+            </div>
 
-                                <option th:each="especialidad : ${especialidades}"
-                                        th:value="${especialidad.idEspecialidad}"
-                                        th:text="${especialidad.nombre}"
-                                        th:selected="${especialidad.idEspecialidad == idEspecialidad}">
-                                </option>
+            <div class="acciones-formulario">
 
-                            </select>
-                        </div>
+                <button type="submit" class="boton-guardar">
+                    Guardar cambios
+                </button>
 
-                    </div>
+                <a th:href="@{/admin/usuarios}"
+                   class="boton-cancelar">
+                    Cancelar
+                </a>
 
-                    <div class="acciones-formulario">
-                        <button type="submit" class="boton boton-azul">
-                            Guardar cambios
-                        </button>
+            </div>
 
-                        <a th:href="@{/admin/usuarios}" class="boton boton-gris">
-                            Cancelar
-                        </a>
-                    </div>
+        </form>
 
-                </form>
+    </section>
 
-            </section>
+</main>
 
-        </main>
+<footer th:replace="~{general/fragmentos :: footer}"></footer>
 
-        <footer th:replace="~{general/fragmentos :: footer}"></footer>
-
-    </body>
+</body>
 </html>

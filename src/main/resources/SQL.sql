@@ -1,7 +1,4 @@
--- =====================================================
--- BASE DE DATOS HEALTHNOW
--- MODELO: USUARIO + ROL + ESPECIALIDAD
--- =====================================================
+
 
 CREATE DATABASE IF NOT EXISTS healthnow
 DEFAULT CHARACTER SET utf8mb4
@@ -11,10 +8,6 @@ USE healthnow;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
-
--- =====================================================
--- 1. TABLA ESPECIALIDAD
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS especialidad (
     id_especialidad INT NOT NULL AUTO_INCREMENT,
@@ -30,9 +23,6 @@ DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;
 
 
--- =====================================================
--- 2. ESPECIALIDADES INICIALES
--- =====================================================
 
 INSERT INTO especialidad (nombre, comentarios, activo)
 VALUES
@@ -51,9 +41,6 @@ ON DUPLICATE KEY UPDATE
 nombre = VALUES(nombre);
 
 
--- =====================================================
--- 3. TABLA USUARIO
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS usuario (
     id_usuario INT NOT NULL AUTO_INCREMENT,
@@ -85,10 +72,6 @@ DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;
 
 
--- =====================================================
--- 4. TABLA ROL
--- =====================================================
-
 CREATE TABLE IF NOT EXISTS rol (
     id_rol INT NOT NULL AUTO_INCREMENT,
     nombre VARCHAR(30) NOT NULL,
@@ -102,9 +85,6 @@ DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;
 
 
--- =====================================================
--- 5. ROLES INICIALES
--- =====================================================
 
 INSERT INTO rol (nombre, descripcion)
 VALUES
@@ -115,10 +95,6 @@ VALUES
 ON DUPLICATE KEY UPDATE
 descripcion = VALUES(descripcion);
 
-
--- =====================================================
--- 6. TABLA INTERMEDIA USUARIO_ROL
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS usuario_rol (
     id_usuario INT NOT NULL,
@@ -139,11 +115,6 @@ DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;
 
 
--- =====================================================
--- 7. PROCEDIMIENTO DE MIGRACIÓN
---    CONSERVA LOS DATOS DEL MODELO ANTERIOR
--- =====================================================
-
 DROP PROCEDURE IF EXISTS migrar_healthnow;
 
 DELIMITER $$
@@ -151,7 +122,6 @@ DELIMITER $$
 CREATE PROCEDURE migrar_healthnow()
 BEGIN
 
-    -- Agregar campos médicos si todavía no existen
 
     IF NOT EXISTS (
         SELECT 1
@@ -189,7 +159,6 @@ BEGIN
     END IF;
 
 
-    -- Agregar relación con especialidad si falta
 
     IF NOT EXISTS (
         SELECT 1
@@ -207,7 +176,6 @@ BEGIN
     END IF;
 
 
-    -- Migrar roles desde la columna antigua usuario.rol
 
     IF EXISTS (
         SELECT 1
@@ -217,7 +185,6 @@ BEGIN
           AND COLUMN_NAME = 'rol'
     ) THEN
 
-        -- Corregir los roles de las cuentas iniciales
 
         UPDATE usuario
         SET rol = 'ADMIN'
@@ -228,7 +195,6 @@ BEGIN
         WHERE username = 'medico';
 
 
-        -- Copiar los roles a la nueva tabla intermedia
 
         INSERT IGNORE INTO usuario_rol (
             id_usuario,
@@ -246,9 +212,6 @@ BEGIN
 
     END IF;
 
-
-    -- Migrar información desde la tabla antigua medico
-    -- Solo si dicha tabla existe
 
     IF EXISTS (
         SELECT 1
@@ -272,10 +235,6 @@ END$$
 
 DELIMITER ;
 
-
--- =====================================================
--- 8. USUARIO ADMINISTRADOR INICIAL
--- =====================================================
 
 INSERT INTO usuario (
     activo,
@@ -303,9 +262,6 @@ WHERE NOT EXISTS (
 );
 
 
--- =====================================================
--- 9. MÉDICO INICIAL
--- =====================================================
 
 INSERT INTO usuario (
     activo,
@@ -333,16 +289,8 @@ WHERE NOT EXISTS (
 );
 
 
--- =====================================================
--- 10. EJECUTAR MIGRACIÓN DE DATOS ANTIGUOS
--- =====================================================
 
 CALL migrar_healthnow();
-
-
--- =====================================================
--- 11. ASIGNAR ROLES A LAS CUENTAS INICIALES
--- =====================================================
 
 INSERT IGNORE INTO usuario_rol (id_usuario, id_rol)
 SELECT
@@ -364,9 +312,6 @@ WHERE u.username = 'medico'
   AND r.nombre = 'DOCTOR';
 
 
--- =====================================================
--- 12. ASIGNAR ESPECIALIDAD AL MÉDICO INICIAL
--- =====================================================
 
 UPDATE usuario u
 INNER JOIN especialidad e
@@ -381,14 +326,9 @@ WHERE u.username = 'medico'
   AND u.id_especialidad IS NULL;
 
 
--- Eliminar el procedimiento auxiliar
 
 DROP PROCEDURE IF EXISTS migrar_healthnow;
 
-
--- =====================================================
--- 13. TABLA CITA
--- =====================================================
 
 CREATE TABLE IF NOT EXISTS cita (
     id_cita INT NOT NULL AUTO_INCREMENT,
@@ -432,16 +372,9 @@ COLLATE=utf8mb4_unicode_ci;
 SET FOREIGN_KEY_CHECKS = 1;
 
 
--- =====================================================
--- 14. CONSULTAS DE VERIFICACIÓN
--- =====================================================
-
--- Ver todas las tablas
-
 SHOW TABLES;
 
 
--- Consultar usuarios y roles
 
 SELECT
     u.id_usuario,
@@ -458,7 +391,6 @@ LEFT JOIN rol r
 ORDER BY u.id_usuario;
 
 
--- Consultar pacientes
 
 SELECT
     u.id_usuario,
@@ -473,7 +405,6 @@ INNER JOIN rol r
 WHERE r.nombre = 'PACIENTE';
 
 
--- Consultar médicos y especialidades
 
 SELECT
     u.id_usuario,
@@ -492,13 +423,11 @@ LEFT JOIN especialidad e
 WHERE r.nombre = 'DOCTOR';
 
 
--- Consultar especialidades
 
 SELECT *
 FROM especialidad;
 
 
--- Consultar citas
 
 SELECT
     c.id_cita,
@@ -517,7 +446,6 @@ INNER JOIN usuario d
 ORDER BY c.fecha, c.hora;
 
 
--- Verificar estructura de las tablas
 
 DESCRIBE usuario;
 DESCRIBE rol;

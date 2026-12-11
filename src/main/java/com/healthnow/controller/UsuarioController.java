@@ -29,24 +29,14 @@ public class UsuarioController {
         this.usuarioService = usuarioService;
     }
 
-    // ==========================================
-    // LOGIN
-    // ==========================================
-
     @GetMapping("/login")
     public String cargarPaginaLogin() {
         return "login";
     }
 
-    // ==========================================
-    // REGISTRO PÚBLICO DE PACIENTES
-    // ==========================================
-
     @GetMapping("/registro")
     public String cargarPaginaRegistro(Model model) {
-
         model.addAttribute("usuario", new Usuario());
-
         return "registro";
     }
 
@@ -61,26 +51,14 @@ public class UsuarioController {
         }
 
         try {
-
             usuarioService.registrarUsuario(usuario);
-
             return "redirect:/login?registroExitoso";
 
-        } catch (DataIntegrityViolationException
-                | IllegalArgumentException e) {
-
-            model.addAttribute(
-                    "error",
-                    e.getMessage()
-            );
-
+        } catch (DataIntegrityViolationException | IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
             return "registro";
         }
     }
-
-    // ==========================================
-    // PERFIL
-    // ==========================================
 
     @GetMapping("/perfil")
     public String mostrarPerfil(
@@ -89,14 +67,12 @@ public class UsuarioController {
 
         if (authentication == null
                 || !authentication.isAuthenticated()) {
-
             return "redirect:/login";
         }
 
-        Usuario usuario =
-                usuarioService.getUsuarioPorUsername(
-                        authentication.getName()
-                );
+        Usuario usuario = usuarioService.getUsuarioPorUsername(
+                authentication.getName()
+        );
 
         if (usuario == null) {
             return "redirect:/login";
@@ -105,26 +81,18 @@ public class UsuarioController {
         model.addAttribute("usuario", usuario);
 
         if (tieneRol(usuario, "DOCTOR")) {
-
-            String especialidad =
-                    usuarioService.obtenerEspecialidadDoctor(
-                            usuario.getIdUsuario()
-                    );
+            String especialidad = usuarioService.obtenerEspecialidadDoctor(
+                    usuario.getIdUsuario()
+            );
 
             model.addAttribute(
                     "especialidadMedico",
-                    especialidad != null
-                            ? especialidad
-                            : "No asignada"
+                    especialidad != null ? especialidad : "No asignada"
             );
         }
 
         return "usuario/perfil";
     }
-
-    // ==========================================
-    // MODIFICAR PERFIL
-    // ==========================================
 
     @GetMapping("/perfil/modificar")
     public String mostrarModificarPerfil(
@@ -133,14 +101,12 @@ public class UsuarioController {
 
         if (authentication == null
                 || !authentication.isAuthenticated()) {
-
             return "redirect:/login";
         }
 
-        Usuario usuario =
-                usuarioService.getUsuarioPorUsername(
-                        authentication.getName()
-                );
+        Usuario usuario = usuarioService.getUsuarioPorUsername(
+                authentication.getName()
+        );
 
         if (usuario == null) {
             return "redirect:/login";
@@ -160,12 +126,10 @@ public class UsuarioController {
 
         if (authentication == null
                 || !authentication.isAuthenticated()) {
-
             return "redirect:/login";
         }
 
         try {
-
             usuarioService.actualizarPerfil(
                     authentication.getName(),
                     datosActualizados
@@ -178,8 +142,14 @@ public class UsuarioController {
 
             return "redirect:/perfil";
 
-        } catch (DataIntegrityViolationException
-                | IllegalArgumentException e) {
+        } catch (DataIntegrityViolationException | IllegalArgumentException e) {
+            Usuario usuarioActual = usuarioService.getUsuarioPorUsername(
+                    authentication.getName()
+            );
+
+            if (usuarioActual != null) {
+                datosActualizados.setIdUsuario(usuarioActual.getIdUsuario());
+            }
 
             model.addAttribute("usuario", datosActualizados);
             model.addAttribute("error", e.getMessage());
@@ -187,10 +157,6 @@ public class UsuarioController {
             return "usuario/modifica";
         }
     }
-
-    // ==========================================
-    // EDITAR USUARIOS - ADMINISTRACIÓN
-    // ==========================================
 
     @GetMapping("/admin/usuarios/{id}/editar")
     public String mostrarEditarUsuario(
@@ -202,18 +168,15 @@ public class UsuarioController {
             return "redirect:/perfil";
         }
 
-        Usuario usuario =
-                usuarioService.getUsuario(id).orElse(null);
+        Usuario usuario = usuarioService.getUsuario(id).orElse(null);
 
         if (usuario == null
                 || (!tieneRol(usuario, "PACIENTE")
                 && !tieneRol(usuario, "DOCTOR"))) {
-
             return "redirect:/admin/usuarios";
         }
 
         model.addAttribute("usuario", usuario);
-
         cargarDatosEdicion(usuario, model);
 
         return "usuario/editar";
@@ -234,25 +197,20 @@ public class UsuarioController {
         }
 
         try {
-
-            Usuario original =
-                    usuarioService.getUsuario(id).orElse(null);
+            Usuario original = usuarioService.getUsuario(id).orElse(null);
 
             if (original == null) {
                 return "redirect:/admin/usuarios";
             }
 
             if (tieneRol(original, "DOCTOR")) {
-
                 usuarioService.modificarUsuarioAdministracion(
                         id,
                         datosActualizados,
                         idEspecialidad,
                         descripcion
                 );
-
             } else {
-
                 usuarioService.modificarUsuarioAdministracion(
                         id,
                         datosActualizados
@@ -266,26 +224,18 @@ public class UsuarioController {
 
             return "redirect:/admin/usuarios";
 
-        } catch (DataIntegrityViolationException
-                | IllegalArgumentException e) {
-
+        } catch (DataIntegrityViolationException | IllegalArgumentException e) {
             datosActualizados.setIdUsuario(id);
 
             model.addAttribute("usuario", datosActualizados);
             model.addAttribute("error", e.getMessage());
 
-            cargarDatosEdicion(
-                    usuarioService.getUsuario(id).orElse(null),
-                    model
-            );
+            Usuario original = usuarioService.getUsuario(id).orElse(null);
+            cargarDatosEdicion(original, model);
 
             return "usuario/editar";
         }
     }
-
-    // ==========================================
-    // REGISTRAR PACIENTE DESDE ADMINISTRACIÓN
-    // ==========================================
 
     @GetMapping("/admin/usuarios/nuevo-paciente")
     public String mostrarFormularioPaciente(
@@ -313,7 +263,6 @@ public class UsuarioController {
         }
 
         try {
-
             usuarioService.registrarUsuarioAdministracion(
                     usuario,
                     "PACIENTE"
@@ -326,18 +275,11 @@ public class UsuarioController {
 
             return "redirect:/admin/usuarios";
 
-        } catch (IllegalArgumentException
-                | DataIntegrityViolationException e) {
-
+        } catch (IllegalArgumentException | DataIntegrityViolationException e) {
             model.addAttribute("error", e.getMessage());
-
             return "usuario/agregar-paciente";
         }
     }
-
-    // ==========================================
-    // REGISTRAR MÉDICO
-    // ==========================================
 
     @GetMapping("/admin/usuarios/nuevo-doctor")
     public String mostrarFormularioDoctor(
@@ -349,7 +291,6 @@ public class UsuarioController {
         }
 
         model.addAttribute("usuario", new Usuario());
-
         model.addAttribute(
                 "especialidades",
                 usuarioService.getEspecialidadesActivas()
@@ -372,7 +313,6 @@ public class UsuarioController {
         }
 
         try {
-
             usuarioService.registrarUsuarioAdministracion(
                     usuario,
                     "DOCTOR",
@@ -387,9 +327,7 @@ public class UsuarioController {
 
             return "redirect:/admin/usuarios";
 
-        } catch (IllegalArgumentException
-                | DataIntegrityViolationException e) {
-
+        } catch (IllegalArgumentException | DataIntegrityViolationException e) {
             model.addAttribute("usuario", usuario);
             model.addAttribute("error", e.getMessage());
 
@@ -402,10 +340,6 @@ public class UsuarioController {
         }
     }
 
-    // ==========================================
-    // ADMINISTRAR USUARIOS
-    // ==========================================
-
     @GetMapping("/admin/usuarios")
     public String administrarUsuarios(
             Authentication authentication,
@@ -415,40 +349,23 @@ public class UsuarioController {
             return "redirect:/perfil";
         }
 
-        Usuario usuario =
-                usuarioService.getUsuarioPorUsername(
-                        authentication.getName()
-                );
+        Usuario usuario = usuarioService.getUsuarioPorUsername(
+                authentication.getName()
+        );
 
         model.addAttribute("usuario", usuario);
-
-        model.addAttribute(
-                "pacientes",
-                usuarioService.getPacientes()
-        );
-
-        model.addAttribute(
-                "medicos",
-                usuarioService.getMedicos()
-        );
-
+        model.addAttribute("pacientes", usuarioService.getPacientes());
+        model.addAttribute("medicos", usuarioService.getMedicos());
         model.addAttribute(
                 "especialidades",
                 usuarioService.getEspecialidadesActivas()
         );
-
         model.addAttribute("mostrarAdministracion", true);
 
         return "usuario/perfil";
     }
 
-    // ==========================================
-    // MÉTODOS AUXILIARES
-    // ==========================================
-
-    private boolean tieneRol(
-            Usuario usuario,
-            String nombreRol) {
+    private boolean tieneRol(Usuario usuario, String nombreRol) {
 
         if (usuario == null || usuario.getRoles() == null) {
             return false;
@@ -460,19 +377,16 @@ public class UsuarioController {
                 );
     }
 
-    private boolean esAdministrador(
-            Authentication authentication) {
+    private boolean esAdministrador(Authentication authentication) {
 
         if (authentication == null
                 || !authentication.isAuthenticated()) {
-
             return false;
         }
 
-        Usuario administrador =
-                usuarioService.getUsuarioPorUsername(
-                        authentication.getName()
-                );
+        Usuario administrador = usuarioService.getUsuarioPorUsername(
+                authentication.getName()
+        );
 
         return tieneRol(administrador, "ADMIN");
     }
@@ -482,7 +396,6 @@ public class UsuarioController {
             Model model) {
 
         if (usuario != null && tieneRol(usuario, "DOCTOR")) {
-
             model.addAttribute(
                     "especialidades",
                     usuarioService.getEspecialidadesActivas()

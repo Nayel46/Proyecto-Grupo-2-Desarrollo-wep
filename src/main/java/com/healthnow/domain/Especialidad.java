@@ -28,11 +28,9 @@ public class Especialidad implements Serializable {
     @Column(nullable = false)
     private boolean activo = true;
 
-    // CONSTRUCTOR
     public Especialidad() {
     }
 
-    // ID ESPECIALIDAD
     public Integer getIdEspecialidad() {
         return idEspecialidad;
     }
@@ -41,7 +39,6 @@ public class Especialidad implements Serializable {
         this.idEspecialidad = idEspecialidad;
     }
 
-    // NOMBRE
     public String getNombre() {
         return nombre;
     }
@@ -50,7 +47,6 @@ public class Especialidad implements Serializable {
         this.nombre = nombre;
     }
 
-    // COMENTARIOS
     public String getComentarios() {
         return comentarios;
     }
@@ -59,7 +55,6 @@ public class Especialidad implements Serializable {
         this.comentarios = comentarios;
     }
 
-    // ESTADO
     public boolean isActivo() {
         return activo;
     }

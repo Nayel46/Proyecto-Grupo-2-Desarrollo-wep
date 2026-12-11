@@ -33,16 +33,11 @@ public class IndexController {
         this.usuarioRepository = usuarioRepository;
     }
 
-    // =========================================
-    // PÁGINA PRINCIPAL
-    // =========================================
 
     @GetMapping("/")
     public String cargarPaginaInicio(
             Model model,
             Principal principal) {
-
-        // ESPECIALIDADES
 
         List<Especialidad> especialidades =
                 especialidadService.getEspecialidades();
@@ -54,7 +49,6 @@ public class IndexController {
                 especialidades.size()
         );
 
-        // USUARIO QUE INICIÓ SESIÓN
 
         if (principal != null) {
 
@@ -71,7 +65,6 @@ public class IndexController {
 
                 model.addAttribute("rolActual", rolActual);
 
-                // INFORMACIÓN DEL PANEL MÉDICO
 
                 if (tieneRol(usuario, "DOCTOR")) {
 
@@ -114,10 +107,6 @@ public class IndexController {
         return "index";
     }
 
-    // =========================================
-    // VERIFICAR SI TIENE UN ROL
-    // =========================================
-
     private boolean tieneRol(Usuario usuario, String nombreRol) {
 
         return usuario.getRoles() != null
@@ -128,9 +117,6 @@ public class IndexController {
                         );
     }
 
-    // =========================================
-    // OBTENER ROL PRINCIPAL PARA LA VISTA
-    // =========================================
 
     private String obtenerRolPrincipal(Usuario usuario) {
 
@@ -149,18 +135,12 @@ public class IndexController {
         return "";
     }
 
-    // =========================================
-    // CONTACTO
-    // =========================================
 
     @GetMapping("/contacto")
     public String mostrarContacto() {
         return "contacto";
     }
 
-    // =========================================
-    // SOBRE NOSOTROS
-    // =========================================
 
     @GetMapping("/sobre-nosotros")
     public String mostrarSobreNosotros() {

@@ -12,27 +12,22 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
 
-    // Buscar usuarios
     Usuario findByUsername(String username);
 
     Usuario findByCorreo(String correo);
 
     Usuario findByCedula(String cedula);
 
-    // Usuarios activos
     List<Usuario> findByActivoTrue();
 
-    // Buscar usuarios por rol
     List<Usuario> findDistinctByRoles_NombreOrderByNombreAscApellidosAsc(
             String nombreRol
     );
 
-    // Buscar usuarios activos por rol
     List<Usuario> findDistinctByRoles_NombreAndActivoTrueOrderByNombreAscApellidosAsc(
             String nombreRol
     );
 
-    // Buscar médicos por especialidad
     @Query("""
         SELECT DISTINCT u
         FROM Usuario u
@@ -48,7 +43,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
             @Param("idEspecialidad") Integer idEspecialidad
     );
 
-    // Obtener el nombre de la especialidad de un médico
     @Query("""
         SELECT e.nombre
         FROM Usuario u
@@ -61,7 +55,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Integer> {
             @Param("idUsuario") Integer idUsuario
     );
 
-    // Obtener el ID de la especialidad
     @Query("""
         SELECT e.idEspecialidad
         FROM Usuario u

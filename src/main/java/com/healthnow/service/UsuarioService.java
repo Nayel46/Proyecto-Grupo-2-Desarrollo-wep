@@ -37,10 +37,6 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // ==========================================
-    // CONSULTAS DE USUARIOS
-    // ==========================================
-
     @Transactional(readOnly = true)
     public List<Usuario> getUsuarios(boolean activo) {
 
@@ -60,10 +56,6 @@ public class UsuarioService {
     public Usuario getUsuarioPorUsername(String username) {
         return usuarioRepository.findByUsername(username);
     }
-
-    // ==========================================
-    // REGISTRO DE USUARIOS
-    // ==========================================
 
     @Transactional
     public Usuario registrarUsuario(Usuario usuario) {
@@ -138,10 +130,6 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    // ==========================================
-    // PACIENTES Y MÉDICOS
-    // ==========================================
-
     @Transactional(readOnly = true)
     public List<Usuario> getPacientes() {
 
@@ -180,23 +168,16 @@ public class UsuarioService {
 
     @Transactional(readOnly = true)
     public String obtenerEspecialidadDoctor(Integer idUsuario) {
-
         return usuarioRepository.obtenerEspecialidadDoctor(idUsuario);
     }
 
     @Transactional(readOnly = true)
     public Integer obtenerIdEspecialidadMedico(Integer idUsuario) {
-
         return usuarioRepository.obtenerIdEspecialidadMedico(idUsuario);
     }
 
-    // ==========================================
-    // ESPECIALIDADES
-    // ==========================================
-
     @Transactional(readOnly = true)
     public List<Especialidad> getEspecialidadesActivas() {
-
         return especialidadRepository.findByActivoTrue();
     }
 
@@ -213,25 +194,19 @@ public class UsuarioService {
             );
         }
 
-        Especialidad especialidad =
-                validarEspecialidad(idEspecialidad);
+        Especialidad especialidad = validarEspecialidad(idEspecialidad);
 
         usuario.setEspecialidad(especialidad);
 
         usuarioRepository.save(usuario);
     }
 
-    // ==========================================
-    // ACTUALIZAR PERFIL PERSONAL
-    // ==========================================
-
     @Transactional
     public Usuario actualizarPerfil(
             String username,
             Usuario datosActualizados) {
 
-        Usuario usuario =
-                usuarioRepository.findByUsername(username);
+        Usuario usuario = usuarioRepository.findByUsername(username);
 
         if (usuario == null) {
             throw new IllegalArgumentException(
@@ -254,10 +229,6 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    // ==========================================
-    // MODIFICAR USUARIO DESDE ADMINISTRACIÓN
-    // ==========================================
-
     @Transactional
     public Usuario modificarUsuarioAdministracion(
             Integer idUsuario,
@@ -277,7 +248,6 @@ public class UsuarioService {
         usuario.setCorreo(datosActualizados.getCorreo().trim());
         usuario.setTelefono(datosActualizados.getTelefono());
 
-        // Se conservan los roles, la contraseña y la especialidad.
         return usuarioRepository.save(usuario);
     }
 
@@ -299,8 +269,7 @@ public class UsuarioService {
 
         if (tieneRol(usuario, "DOCTOR")) {
 
-            Especialidad especialidad =
-                    validarEspecialidad(idEspecialidad);
+            Especialidad especialidad = validarEspecialidad(idEspecialidad);
 
             usuario.setEspecialidad(especialidad);
             usuario.setDescripcionMedica(descripcion);
@@ -314,10 +283,6 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    // ==========================================
-    // DESACTIVAR USUARIO
-    // ==========================================
-
     @Transactional
     public void desactivarUsuario(Integer idUsuario) {
 
@@ -327,10 +292,6 @@ public class UsuarioService {
 
         usuarioRepository.save(usuario);
     }
-
-    // ==========================================
-    // VALIDACIONES Y MÉTODOS AUXILIARES
-    // ==========================================
 
     private Rol obtenerRol(String nombreRol) {
 
@@ -504,8 +465,7 @@ public class UsuarioService {
             String correo,
             Integer idUsuario) {
 
-        Usuario existente =
-                usuarioRepository.findByCorreo(correo.trim());
+        Usuario existente = usuarioRepository.findByCorreo(correo.trim());
 
         if (existente != null
                 && (idUsuario == null

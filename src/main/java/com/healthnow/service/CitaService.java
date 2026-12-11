@@ -39,9 +39,6 @@ public class CitaService {
         this.correoService = correoService;
     }
 
-    // =========================================
-    // LISTAR CITAS
-    // =========================================
 
     @Transactional(readOnly = true)
     public List<Cita> listarPorPaciente(Integer idPaciente) {
@@ -71,9 +68,6 @@ public class CitaService {
                         idDoctor, "PENDIENTE");
     }
 
-    // =========================================
-    // BUSCAR CITA
-    // =========================================
 
     @Transactional(readOnly = true)
     public Cita buscarPorId(Integer idCita) {
@@ -82,9 +76,6 @@ public class CitaService {
                         new IllegalArgumentException("La cita no existe."));
     }
 
-    // =========================================
-    // VALIDAR DISPONIBILIDAD
-    // =========================================
 
     @Transactional(readOnly = true)
     public boolean horarioDisponible(
@@ -97,9 +88,6 @@ public class CitaService {
                         idDoctor, fecha, hora, "CANCELADA");
     }
 
-    // =========================================
-    // AGENDAR CITA
-    // =========================================
 
     @Transactional
     public Cita agendar(
@@ -147,9 +135,6 @@ public class CitaService {
         return citaGuardada;
     }
 
-    // =========================================
-    // EDITAR CITA
-    // =========================================
 
     @Transactional
     public Cita editar(
@@ -192,9 +177,6 @@ public class CitaService {
         return citaRepository.save(cita);
     }
 
-    // =========================================
-    // CANCELAR CITA
-    // =========================================
 
     @Transactional
     public void cancelar(Integer idCita, Integer idPaciente) {
@@ -216,9 +198,6 @@ public class CitaService {
         );
     }
 
-    // =========================================
-    // CONFIRMAR CITA
-    // =========================================
 
     @Transactional
     public void confirmarCita(Integer idCita, Integer idDoctor) {
@@ -243,7 +222,6 @@ public class CitaService {
 
         Cita citaGuardada = citaRepository.save(cita);
 
-        // Notificar que la cita fue confirmada
         enviarNotificacionCita(
                 citaGuardada,
                 "Cita confirmada - HealthNow",
@@ -251,10 +229,6 @@ public class CitaService {
                 "Has confirmado una cita en HealthNow."
         );
     }
-
-    // =========================================
-    // CAMBIAR ESTADO DE CITA
-    // =========================================
 
     @Transactional
     public void cambiarEstadoCita(
@@ -314,7 +288,6 @@ public class CitaService {
 
         Cita citaGuardada = citaRepository.save(cita);
 
-        // Notificación según el nuevo estado
         if ("CANCELADA".equals(estado)) {
 
             enviarNotificacionCita(
@@ -335,9 +308,6 @@ public class CitaService {
         }
     }
 
-    // =========================================
-    // ENVIAR NOTIFICACIONES POR CORREO
-    // =========================================
 
     private void enviarNotificacionCita(
             Cita cita,
@@ -372,7 +342,6 @@ public class CitaService {
                 cita.getEstado()
         );
 
-        // Enviar correo al paciente
         enviarCorreoSeguro(
                 paciente.getCorreo(),
                 asunto,
@@ -381,7 +350,6 @@ public class CitaService {
                 + datosCita
         );
 
-        // Enviar correo al doctor
         if (doctor.getCorreo() != null
                 && !doctor.getCorreo().isBlank()
                 && !doctor.getCorreo().equalsIgnoreCase(
@@ -397,9 +365,6 @@ public class CitaService {
         }
     }
 
-    // =========================================
-    // ENVÍO SEGURO DE CORREOS
-    // =========================================
 
     private void enviarCorreoSeguro(
             String destinatario,
@@ -429,10 +394,6 @@ public class CitaService {
         }
     }
 
-    // =========================================
-    // OBTENER USUARIO
-    // =========================================
-
     private Usuario obtenerUsuario(Integer idUsuario) {
 
         return usuarioRepository.findById(idUsuario)
@@ -441,9 +402,6 @@ public class CitaService {
                                 "El usuario no existe."));
     }
 
-    // =========================================
-    // VALIDAR ROL
-    // =========================================
 
     private void validarRol(Usuario usuario, String rol) {
 
@@ -464,10 +422,6 @@ public class CitaService {
         }
     }
 
-    // =========================================
-    // VALIDAR FECHA Y HORA
-    // =========================================
-
     private void validarFechaHora(LocalDate fecha, LocalTime hora) {
 
         if (fecha == null || hora == null) {
@@ -483,10 +437,6 @@ public class CitaService {
         }
     }
 
-    // =========================================
-    // VALIDAR MOTIVO
-    // =========================================
-
     private void validarMotivo(String motivo) {
 
         if (motivo == null || motivo.isBlank()) {
@@ -500,10 +450,6 @@ public class CitaService {
         }
     }
 
-    // =========================================
-    // VALIDAR MODALIDAD
-    // =========================================
-
     private void validarModalidad(String modalidad) {
 
         if (modalidad == null
@@ -515,9 +461,6 @@ public class CitaService {
         }
     }
 
-    // =========================================
-    // VALIDAR PROPIETARIO
-    // =========================================
 
     private void validarPropietario(
             Cita cita,
@@ -530,10 +473,6 @@ public class CitaService {
                     "No tiene permiso para modificar esta cita.");
         }
     }
-
-    // =========================================
-    // VALIDAR ESTADO EDITABLE
-    // =========================================
 
     private void validarEstadoEditable(Cita cita) {
 

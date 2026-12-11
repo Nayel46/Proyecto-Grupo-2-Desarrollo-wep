@@ -59,7 +59,6 @@ public class Usuario implements Serializable {
     @Column(nullable = false)
     private boolean activo = true;
 
-    // Relación con los roles
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "usuario_rol",
@@ -68,7 +67,6 @@ public class Usuario implements Serializable {
     )
     private Set<Rol> roles = new HashSet<>();
 
-    // Especialidad médica: solo aplica a usuarios con rol DOCTOR
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_especialidad")
     private Especialidad especialidad;

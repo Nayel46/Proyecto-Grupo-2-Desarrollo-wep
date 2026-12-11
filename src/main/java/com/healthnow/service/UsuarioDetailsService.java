@@ -37,7 +37,6 @@ public class UsuarioDetailsService implements UserDetailsService {
         return User.withUsername(usuario.getUsername())
                 .password(usuario.getPassword())
 
-                // Cargar todos los roles del usuario
                 .authorities(
                     usuario.getRoles().stream()
                         .map(Rol::getNombre)
