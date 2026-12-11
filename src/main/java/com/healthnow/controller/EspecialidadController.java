@@ -78,8 +78,6 @@ public class EspecialidadController {
         Especialidad especialidad =
                 especialidadService.getEspecialidad(id);
 
-        // VALIDAR QUE LA ESPECIALIDAD EXISTA
-        // Y ESTÉ ACTIVA
         if (especialidad == null || !especialidad.isActivo()) {
             return "redirect:/especialidad/listado";
         }

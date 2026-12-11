@@ -1,226 +1,240 @@
-CREATE DATABASE IF NOT EXISTS `healthnow`
-/*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */
-/*!80016 DEFAULT ENCRYPTION='N' */;
-
-USE `healthnow`;
-
--- MySQL dump 10.13 Distrib 8.0.46, for Win64 (x86_64)
---
--- Host: 127.0.0.1    Database: healthnow
--- ------------------------------------------------------
--- Server version 8.0.46
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!50503 SET NAMES utf8 */;
-/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
-/*!40103 SET TIME_ZONE='+00:00' */;
-/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
-/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
-/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
-/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 
--- ============================================
--- TABLA USUARIO
--- CÓDIGO ORIGINAL DEL COMPAÑERO
--- ============================================
+CREATE DATABASE IF NOT EXISTS healthnow
+DEFAULT CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
 
--- Se conserva la tabla si ya existe.
--- No se eliminan usuarios registrados.
+USE healthnow;
 
-/*!40101 SET @saved_cs_client = @@character_set_client */;
-/*!50503 SET character_set_client = utf8mb4 */;
-
-CREATE TABLE IF NOT EXISTS `usuario` (
-
-  `id_usuario` int NOT NULL AUTO_INCREMENT,
-
-  `activo` bit(1) NOT NULL,
-
-  `apellidos` varchar(100)
-      COLLATE utf8mb4_unicode_ci NOT NULL,
-
-  `cedula` varchar(30)
-      COLLATE utf8mb4_unicode_ci NOT NULL,
-
-  `correo` varchar(150)
-      COLLATE utf8mb4_unicode_ci NOT NULL,
-
-  `nombre` varchar(60)
-      COLLATE utf8mb4_unicode_ci NOT NULL,
-
-  `password` varchar(255)
-      COLLATE utf8mb4_unicode_ci NOT NULL,
-
-  `telefono` varchar(25)
-      COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-
-  `username` varchar(30)
-      COLLATE utf8mb4_unicode_ci NOT NULL,
-
-  `rol` varchar(20)
-      COLLATE utf8mb4_unicode_ci
-      NOT NULL DEFAULT 'PACIENTE',
-
-  PRIMARY KEY (`id_usuario`),
-
-  UNIQUE KEY `UK6lpw46du147baun4iyme6m6uk`
-      (`cedula`),
-
-  UNIQUE KEY `UK2mlfr087gb1ce55f2j87o74t`
-      (`correo`),
-
-  UNIQUE KEY `UK863n1y3x0jalatoir4325ehal`
-      (`username`),
-
-  CONSTRAINT `chk_usuario_rol`
-      CHECK (`rol` IN ('ADMIN', 'DOCTOR', 'PACIENTE'))
-
-) ENGINE=InnoDB
-AUTO_INCREMENT=2
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_unicode_ci;
-
-/*!40101 SET character_set_client = @saved_cs_client */;
+SET FOREIGN_KEY_CHECKS = 0;
 
 
-INSERT INTO `usuario` (
+CREATE TABLE IF NOT EXISTS especialidad (
+    id_especialidad INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    comentarios VARCHAR(500),
+    activo BIT(1) NOT NULL DEFAULT b'1',
 
-    `activo`,
-    `apellidos`,
-    `cedula`,
-    `correo`,
-    `nombre`,
-    `password`,
-    `telefono`,
-    `username`,
-    `rol`
-
-)
-SELECT
-
-    b'1',
-    'Sistema',
-    'ADMIN001',
-    'admin@healthnow.local',
-    'Administrador',
-    '$2a$10$CyaPKlgGlhV0BvphWBGyreOSBRZOu.XN4FfMh4ScXO.8Gc6/FwVUe',
-    NULL,
-    'admin',
-    'ADMIN'
-
-WHERE NOT EXISTS (
-
-    SELECT 1
-    FROM `usuario`
-    WHERE `username` = 'admin'
-
-);
-
-
--- ============================================
--- TABLA ESPECIALIDAD
--- ============================================
-
-CREATE TABLE IF NOT EXISTS `especialidad` (
-
-    `id_especialidad` INT NOT NULL AUTO_INCREMENT,
-
-    `nombre` VARCHAR(100)
-        COLLATE utf8mb4_unicode_ci NOT NULL,
-
-    `comentarios` VARCHAR(500)
-        COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-
-    `activo` BIT(1) NOT NULL DEFAULT b'1',
-
-    PRIMARY KEY (`id_especialidad`),
-
-    UNIQUE KEY `uk_especialidad_nombre`
-        (`nombre`)
+    PRIMARY KEY (id_especialidad),
+    UNIQUE KEY uk_especialidad_nombre (nombre)
 
 ) ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;
 
 
--- ============================================
--- ESPECIALIDADES INICIALES
--- ============================================
 
-INSERT INTO `especialidad`
-    (`nombre`, `comentarios`, `activo`)
+INSERT INTO especialidad (nombre, comentarios, activo)
 VALUES
-
-(
-    'Pediatría',
-    'Atención médica para niños y adolescentes',
-    b'1'
-),
-
-(
-    'Medicina General',
-    'Atención médica general para pacientes',
-    b'1'
-),
-
-(
-    'Cardiología',
-    'Diagnóstico y tratamiento de enfermedades del corazón',
-    b'1'
-),
-
-(
-    'Dermatología',
-    'Atención de enfermedades de la piel',
-    b'1'
-),
-
-(
-    'Ginecología',
-    'Atención de la salud ginecológica',
-    b'1'
-),
-
-(
-    'Neurología',
-    'Atención de enfermedades del sistema nervioso',
-    b'1'
-),
-
-(
-    'Ortopedia',
-    'Atención de problemas de huesos y articulaciones',
-    b'1'
-),
-
-(
-    'Oftalmología',
-    'Atención de la salud visual',
-    b'1'
-),
-
-(
-    'Odontología',
-    'Atención de la salud bucodental',
-    b'1'
-),
-
-(
-    'Psicología',
-    'Atención y acompañamiento psicológico',
-    b'1'
-)
+('Pediatría', 'Atención médica para niños y adolescentes', b'1'),
+('Medicina General', 'Atención médica general para pacientes', b'1'),
+('Cardiología', 'Diagnóstico y tratamiento de enfermedades del corazón', b'1'),
+('Dermatología', 'Atención de enfermedades de la piel', b'1'),
+('Ginecología', 'Atención de la salud ginecológica', b'1'),
+('Neurología', 'Atención de enfermedades del sistema nervioso', b'1'),
+('Ortopedia', 'Atención de problemas de huesos y articulaciones', b'1'),
+('Oftalmología', 'Atención de la salud visual', b'1'),
+('Odontología', 'Atención de la salud bucodental', b'1'),
+('Psicología', 'Atención y acompañamiento psicológico', b'1')
 
 ON DUPLICATE KEY UPDATE
-    `id_especialidad` = `id_especialidad`;
+nombre = VALUES(nombre);
 
 
--- ============================================
--- MÉDICO INICIAL DEL SISTEMA
--- ============================================
+
+CREATE TABLE IF NOT EXISTS usuario (
+    id_usuario INT NOT NULL AUTO_INCREMENT,
+    activo BIT(1) NOT NULL DEFAULT b'1',
+    apellidos VARCHAR(100) NOT NULL,
+    cedula VARCHAR(30) NOT NULL,
+    correo VARCHAR(150) NOT NULL,
+    nombre VARCHAR(60) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    telefono VARCHAR(25),
+    username VARCHAR(30) NOT NULL,
+    foto_url VARCHAR(500),
+
+    id_especialidad INT NULL,
+    descripcion_medica VARCHAR(500),
+
+    PRIMARY KEY (id_usuario),
+
+    UNIQUE KEY uk_usuario_cedula (cedula),
+    UNIQUE KEY uk_usuario_correo (correo),
+    UNIQUE KEY uk_usuario_username (username),
+
+    CONSTRAINT fk_usuario_especialidad
+        FOREIGN KEY (id_especialidad)
+        REFERENCES especialidad(id_especialidad)
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS rol (
+    id_rol INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(30) NOT NULL,
+    descripcion VARCHAR(150),
+
+    PRIMARY KEY (id_rol),
+    UNIQUE KEY uk_rol_nombre (nombre)
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+
+INSERT INTO rol (nombre, descripcion)
+VALUES
+('ADMIN', 'Administrador del sistema'),
+('DOCTOR', 'Personal médico'),
+('PACIENTE', 'Usuario paciente')
+
+ON DUPLICATE KEY UPDATE
+descripcion = VALUES(descripcion);
+
+
+CREATE TABLE IF NOT EXISTS usuario_rol (
+    id_usuario INT NOT NULL,
+    id_rol INT NOT NULL,
+
+    PRIMARY KEY (id_usuario, id_rol),
+
+    CONSTRAINT fk_usuario_rol_usuario
+        FOREIGN KEY (id_usuario)
+        REFERENCES usuario(id_usuario),
+
+    CONSTRAINT fk_usuario_rol_rol
+        FOREIGN KEY (id_rol)
+        REFERENCES rol(id_rol)
+
+) ENGINE=InnoDB
+DEFAULT CHARSET=utf8mb4
+COLLATE=utf8mb4_unicode_ci;
+
+
+DROP PROCEDURE IF EXISTS migrar_healthnow;
+
+DELIMITER $$
+
+CREATE PROCEDURE migrar_healthnow()
+BEGIN
+
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'usuario'
+          AND COLUMN_NAME = 'id_especialidad'
+    ) THEN
+        ALTER TABLE usuario
+        ADD COLUMN id_especialidad INT NULL;
+    END IF;
+
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'usuario'
+          AND COLUMN_NAME = 'descripcion_medica'
+    ) THEN
+        ALTER TABLE usuario
+        ADD COLUMN descripcion_medica VARCHAR(500) NULL;
+    END IF;
+
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'usuario'
+          AND COLUMN_NAME = 'foto_url'
+    ) THEN
+        ALTER TABLE usuario
+        ADD COLUMN foto_url VARCHAR(500) NULL;
+    END IF;
+
+
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.TABLE_CONSTRAINTS
+        WHERE CONSTRAINT_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'usuario'
+          AND CONSTRAINT_NAME = 'fk_usuario_especialidad'
+    ) THEN
+
+        ALTER TABLE usuario
+        ADD CONSTRAINT fk_usuario_especialidad
+        FOREIGN KEY (id_especialidad)
+        REFERENCES especialidad(id_especialidad);
+
+    END IF;
+
+
+
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'usuario'
+          AND COLUMN_NAME = 'rol'
+    ) THEN
+
+
+        UPDATE usuario
+        SET rol = 'ADMIN'
+        WHERE username = 'admin';
+
+        UPDATE usuario
+        SET rol = 'DOCTOR'
+        WHERE username = 'medico';
+
+
+
+        INSERT IGNORE INTO usuario_rol (
+            id_usuario,
+            id_rol
+        )
+        SELECT
+            u.id_usuario,
+            r.id_rol
+        FROM usuario u
+        INNER JOIN rol r
+            ON r.nombre = u.rol;
+
+        ALTER TABLE usuario
+        DROP COLUMN rol;
+
+    END IF;
+
+
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = 'medico'
+    ) THEN
+
+        UPDATE usuario u
+        INNER JOIN medico m
+            ON m.id_usuario = u.id_usuario
+        SET
+            u.id_especialidad = m.id_especialidad,
+            u.descripcion_medica = m.descripcion
+        WHERE u.id_especialidad IS NULL
+           OR u.descripcion_medica IS NULL;
+
+    END IF;
+
+END$$
+
+DELIMITER ;
+
 
 INSERT INTO usuario (
     activo,
@@ -230,8 +244,34 @@ INSERT INTO usuario (
     nombre,
     password,
     telefono,
-    username,
-    rol
+    username
+)
+SELECT
+    b'1',
+    'Sistema',
+    'ADMIN001',
+    'admin@healthnow.local',
+    'Administrador',
+    '$2a$10$CyaPKlgGlhV0BvphWBGyreOSBRZOu.XN4FfMh4ScXO.8Gc6/FwVUe',
+    NULL,
+    'admin'
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM usuario
+    WHERE username = 'admin'
+);
+
+
+
+INSERT INTO usuario (
+    activo,
+    apellidos,
+    cedula,
+    correo,
+    nombre,
+    password,
+    telefono,
+    username
 )
 SELECT
     b'1',
@@ -241,8 +281,7 @@ SELECT
     'Carlos',
     '$2a$10$CyaPKlgGlhV0BvphWBGyreOSBRZOu.XN4FfMh4ScXO.8Gc6/FwVUe',
     '8888-0000',
-    'medico',
-    'DOCTOR'
+    'medico'
 WHERE NOT EXISTS (
     SELECT 1
     FROM usuario
@@ -250,109 +289,75 @@ WHERE NOT EXISTS (
 );
 
 
--- ============================================
--- TABLA MÉDICO
--- ============================================
 
-CREATE TABLE IF NOT EXISTS `medico` (
+CALL migrar_healthnow();
 
-    `id_medico` INT NOT NULL AUTO_INCREMENT,
-
-    `id_usuario` INT NOT NULL,
-
-    `id_especialidad` INT NOT NULL,
-
-    `descripcion` VARCHAR(500) DEFAULT NULL,
-
-    PRIMARY KEY (`id_medico`),
-
-    UNIQUE KEY `uk_medico_usuario` (`id_usuario`),
-
-    CONSTRAINT `fk_medico_usuario`
-        FOREIGN KEY (`id_usuario`)
-        REFERENCES `usuario` (`id_usuario`),
-
-    CONSTRAINT `fk_medico_especialidad`
-        FOREIGN KEY (`id_especialidad`)
-        REFERENCES `especialidad` (`id_especialidad`)
-
-) ENGINE=InnoDB
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_unicode_ci;
-
-
-INSERT INTO `medico` (
-    `id_usuario`,
-    `id_especialidad`,
-    `descripcion`
-)
+INSERT IGNORE INTO usuario_rol (id_usuario, id_rol)
 SELECT
     u.id_usuario,
-    e.id_especialidad,
-    'Médico especializado en atención pediátrica'
+    r.id_rol
 FROM usuario u
+CROSS JOIN rol r
+WHERE u.username = 'admin'
+  AND r.nombre = 'ADMIN';
+
+
+INSERT IGNORE INTO usuario_rol (id_usuario, id_rol)
+SELECT
+    u.id_usuario,
+    r.id_rol
+FROM usuario u
+CROSS JOIN rol r
+WHERE u.username = 'medico'
+  AND r.nombre = 'DOCTOR';
+
+
+
+UPDATE usuario u
 INNER JOIN especialidad e
     ON e.nombre = 'Pediatría'
+SET
+    u.id_especialidad = e.id_especialidad,
+    u.descripcion_medica = COALESCE(
+        u.descripcion_medica,
+        'Médico especializado en atención pediátrica'
+    )
 WHERE u.username = 'medico'
-  AND u.rol = 'DOCTOR'
-  AND NOT EXISTS (
-      SELECT 1
-      FROM medico m
-      WHERE m.id_usuario = u.id_usuario
-  );
+  AND u.id_especialidad IS NULL;
 
 
--- ============================================
--- TABLA CITA
--- FASE 3 - GESTIÓN DE CITAS MÉDICAS
--- ============================================
 
-CREATE TABLE IF NOT EXISTS `cita` (
+DROP PROCEDURE IF EXISTS migrar_healthnow;
 
-    `id_cita` INT NOT NULL AUTO_INCREMENT,
 
-    `id_paciente` INT NOT NULL,
+CREATE TABLE IF NOT EXISTS cita (
+    id_cita INT NOT NULL AUTO_INCREMENT,
+    id_paciente INT NOT NULL,
+    id_doctor INT NOT NULL,
+    fecha DATE NOT NULL,
+    hora TIME NOT NULL,
+    motivo VARCHAR(500) NOT NULL,
+    modalidad VARCHAR(20) NOT NULL DEFAULT 'PRESENCIAL',
+    estado VARCHAR(20) NOT NULL DEFAULT 'PENDIENTE',
 
-    `id_doctor` INT NOT NULL,
+    PRIMARY KEY (id_cita),
 
-    `fecha` DATE NOT NULL,
+    KEY idx_cita_paciente (id_paciente),
+    KEY idx_cita_doctor_fecha_hora (id_doctor, fecha, hora),
 
-    `hora` TIME NOT NULL,
+    CONSTRAINT fk_cita_paciente
+        FOREIGN KEY (id_paciente)
+        REFERENCES usuario(id_usuario),
 
-    `motivo` VARCHAR(500)
-        COLLATE utf8mb4_unicode_ci NOT NULL,
+    CONSTRAINT fk_cita_doctor
+        FOREIGN KEY (id_doctor)
+        REFERENCES usuario(id_usuario),
 
-    `modalidad` VARCHAR(20)
-        COLLATE utf8mb4_unicode_ci
-        NOT NULL DEFAULT 'PRESENCIAL',
+    CONSTRAINT chk_cita_modalidad
+        CHECK (modalidad IN ('PRESENCIAL', 'VIRTUAL')),
 
-    `estado` VARCHAR(20)
-        COLLATE utf8mb4_unicode_ci
-        NOT NULL DEFAULT 'PENDIENTE',
-
-    PRIMARY KEY (`id_cita`),
-
-    KEY `idx_cita_paciente` (`id_paciente`),
-
-    KEY `idx_cita_doctor_fecha_hora`
-        (`id_doctor`, `fecha`, `hora`),
-
-    CONSTRAINT `fk_cita_paciente`
-        FOREIGN KEY (`id_paciente`)
-        REFERENCES `usuario` (`id_usuario`),
-
-    CONSTRAINT `fk_cita_doctor`
-        FOREIGN KEY (`id_doctor`)
-        REFERENCES `usuario` (`id_usuario`),
-
-    CONSTRAINT `chk_cita_modalidad`
-        CHECK (`modalidad` IN (
-            'PRESENCIAL',
-            'VIRTUAL'
-        )),
-
-    CONSTRAINT `chk_cita_estado`
-        CHECK (`estado` IN (
+    CONSTRAINT chk_cita_estado
+        CHECK (estado IN (
             'PENDIENTE',
             'CONFIRMADA',
             'CANCELADA',
@@ -364,225 +369,87 @@ DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_unicode_ci;
 
 
--- ============================================
--- RESTAURAR CONFIGURACIÓN ORIGINAL
--- ============================================
+SET FOREIGN_KEY_CHECKS = 1;
 
-/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
-/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
-/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
-/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
-
-
--- ============================================
--- CONSULTAS DE VERIFICACIÓN
--- ============================================
-
-USE healthnow;
-
-
--- Verificar las tablas
 
 SHOW TABLES;
 
 
--- Consultar usuarios registrados
 
 SELECT
-    id_usuario,
-    username,
-    nombre,
-    apellidos,
-    correo,
-    rol,
-    activo
-FROM usuario;
+    u.id_usuario,
+    u.username,
+    u.nombre,
+    u.apellidos,
+    r.nombre AS rol,
+    u.activo
+FROM usuario u
+LEFT JOIN usuario_rol ur
+    ON ur.id_usuario = u.id_usuario
+LEFT JOIN rol r
+    ON r.id_rol = ur.id_rol
+ORDER BY u.id_usuario;
 
 
--- Verificar administrador
-
-SELECT
-    id_usuario,
-    username,
-    rol,
-    activo
-FROM usuario
-WHERE username = 'admin';
-
-
--- Consultar pacientes
 
 SELECT
-    id_usuario,
-    username,
-    rol
-FROM usuario
-WHERE rol = 'PACIENTE';
+    u.id_usuario,
+    u.username,
+    u.nombre,
+    u.apellidos
+FROM usuario u
+INNER JOIN usuario_rol ur
+    ON ur.id_usuario = u.id_usuario
+INNER JOIN rol r
+    ON r.id_rol = ur.id_rol
+WHERE r.nombre = 'PACIENTE';
 
 
--- Consultar doctores
-
-SELECT
-    id_usuario,
-    username,
-    rol
-FROM usuario
-WHERE rol = 'DOCTOR';
-
-
--- Consultar todas las especialidades
 
 SELECT
-    id_especialidad,
-    nombre,
-    comentarios,
-    activo
+    u.id_usuario,
+    u.username,
+    u.nombre,
+    u.apellidos,
+    e.nombre AS especialidad,
+    u.descripcion_medica
+FROM usuario u
+INNER JOIN usuario_rol ur
+    ON ur.id_usuario = u.id_usuario
+INNER JOIN rol r
+    ON r.id_rol = ur.id_rol
+LEFT JOIN especialidad e
+    ON e.id_especialidad = u.id_especialidad
+WHERE r.nombre = 'DOCTOR';
+
+
+
+SELECT *
 FROM especialidad;
 
 
--- Consultar especialidades activas
-
-SELECT
-    id_especialidad,
-    nombre,
-    comentarios
-FROM especialidad
-WHERE activo = b'1';
-
-
--- Contar especialidades activas
-
-SELECT
-    COUNT(*) AS total_especialidades
-FROM especialidad
-WHERE activo = b'1';
-
-
--- ============================================
--- CONSULTAR MÉDICOS CON SUS ESPECIALIDADES
--- ============================================
-
-SELECT
-    m.id_medico,
-    u.nombre,
-    u.apellidos,
-    u.username,
-    e.nombre AS especialidad,
-    m.descripcion
-FROM medico m
-INNER JOIN usuario u
-    ON m.id_usuario = u.id_usuario
-INNER JOIN especialidad e
-    ON m.id_especialidad = e.id_especialidad
-WHERE u.rol = 'DOCTOR';
-
-
--- ============================================
--- CONSULTAR MÉDICOS DE PEDIATRÍA
--- ============================================
-
-SELECT
-    m.id_medico,
-    u.nombre,
-    u.apellidos,
-    e.nombre AS especialidad,
-    m.descripcion
-FROM medico m
-INNER JOIN usuario u
-    ON m.id_usuario = u.id_usuario
-INNER JOIN especialidad e
-    ON m.id_especialidad = e.id_especialidad
-WHERE e.nombre = 'Pediatría'
-  AND e.activo = b'1'
-  AND u.activo = b'1'
-  AND u.rol = 'DOCTOR';
-
-
--- ============================================
--- CONSULTAR TODAS LAS CITAS MÉDICAS
--- ============================================
 
 SELECT
     c.id_cita,
-    c.id_paciente,
-    c.id_doctor,
+    CONCAT(p.nombre, ' ', p.apellidos) AS paciente,
+    CONCAT(d.nombre, ' ', d.apellidos) AS doctor,
     c.fecha,
     c.hora,
     c.motivo,
     c.modalidad,
     c.estado
 FROM cita c
-ORDER BY c.fecha ASC, c.hora ASC;
-
-
--- ============================================
--- CONSULTAR CITAS CON PACIENTE Y DOCTOR
--- ============================================
-
-SELECT
-    c.id_cita,
-
-    CONCAT(
-        p.nombre, ' ', p.apellidos
-    ) AS paciente,
-
-    CONCAT(
-        d.nombre, ' ', d.apellidos
-    ) AS doctor,
-
-    c.fecha,
-    c.hora,
-    c.motivo,
-    c.modalidad,
-    c.estado
-
-FROM cita c
-
 INNER JOIN usuario p
     ON c.id_paciente = p.id_usuario
-
 INNER JOIN usuario d
     ON c.id_doctor = d.id_usuario
-
-ORDER BY c.fecha ASC, c.hora ASC;
-
-
--- ============================================
--- CONSULTAR CITAS PENDIENTES
--- ============================================
-
-SELECT
-    id_cita,
-    id_paciente,
-    id_doctor,
-    fecha,
-    hora,
-    motivo,
-    modalidad,
-    estado
-FROM cita
-WHERE estado = 'PENDIENTE'
-ORDER BY fecha ASC, hora ASC;
+ORDER BY c.fecha, c.hora;
 
 
--- ============================================
--- CONTAR CITAS POR ESTADO
--- ============================================
 
-SELECT
-    estado,
-    COUNT(*) AS total_citas
-FROM cita
-GROUP BY estado;
-
-
--- ============================================
--- VERIFICAR ESTRUCTURA DE CITA
--- ============================================
-
+DESCRIBE usuario;
+DESCRIBE rol;
+DESCRIBE usuario_rol;
+DESCRIBE especialidad;
 DESCRIBE cita;
 

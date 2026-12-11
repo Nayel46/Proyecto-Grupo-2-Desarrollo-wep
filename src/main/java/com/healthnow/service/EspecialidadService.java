@@ -51,12 +51,10 @@ public class EspecialidadService {
 
         if (especialidad.getIdEspecialidad() == null) {
 
-            // Nueva especialidad: activa por defecto
             especialidad.setActivo(true);
 
         } else {
 
-            // Buscar la especialidad existente
             Especialidad existente = especialidadRepository
                     .findById(especialidad.getIdEspecialidad())
                     .orElseThrow(()
@@ -65,7 +63,6 @@ public class EspecialidadService {
                             )
                     );
 
-            // Conservar el estado actual
             especialidad.setActivo(existente.isActivo());
         }
 

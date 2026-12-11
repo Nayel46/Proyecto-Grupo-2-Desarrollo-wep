@@ -29,8 +29,6 @@ public interface CitaRepository extends JpaRepository<Cita, Integer> {
             String estado
     );
 
-    // CITAS PENDIENTES DE UN DOCTOR
-
     List<Cita> findByDoctor_IdUsuarioAndEstadoOrderByFechaAscHoraAsc(
             Integer idDoctor,
             String estado

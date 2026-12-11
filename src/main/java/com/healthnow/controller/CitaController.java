@@ -1,4 +1,5 @@
 
+
 package com.healthnow.controller;
 
 import com.healthnow.domain.Cita;
@@ -6,11 +7,13 @@ import com.healthnow.domain.Usuario;
 import com.healthnow.repository.EspecialidadRepository;
 import com.healthnow.repository.UsuarioRepository;
 import com.healthnow.service.CitaService;
+
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
@@ -47,25 +50,33 @@ public class CitaController {
 
         Usuario usuario = obtenerUsuarioActual(principal);
 
-        if ("DOCTOR".equalsIgnoreCase(usuario.getRol())) {
+        if (tieneRol(usuario, "DOCTOR")) {
 
             model.addAttribute(
                     "citas",
                     citaService.listarPorDoctor(usuario.getIdUsuario())
             );
 
-        } else {
+            model.addAttribute("rolActual", "DOCTOR");
+
+        } else if (tieneRol(usuario, "PACIENTE")) {
 
             model.addAttribute(
                     "citas",
                     citaService.listarPorPaciente(usuario.getIdUsuario())
             );
-        }
 
-        model.addAttribute("rolActual", usuario.getRol());
+            model.addAttribute("rolActual", "PACIENTE");
+
+        } else {
+            throw new IllegalArgumentException(
+                    "El usuario no tiene un rol válido para consultar citas."
+            );
+        }
 
         return "cita/listado";
     }
+
 
     @GetMapping("/agendar")
     @PreAuthorize("hasRole('PACIENTE')")
@@ -77,15 +88,18 @@ public class CitaController {
 
         model.addAttribute("cita", new Cita());
         model.addAttribute("paciente", paciente);
+
         model.addAttribute(
                 "especialidades",
                 especialidadRepository.findAll()
         );
+
         model.addAttribute("doctores", List.of());
         model.addAttribute("modoEdicion", false);
 
         return "cita/modifica";
     }
+
 
     @GetMapping("/doctores")
     @PreAuthorize("hasRole('PACIENTE')")
@@ -103,6 +117,8 @@ public class CitaController {
                 ))
                 .toList();
     }
+
+
 
     @PostMapping("/guardar")
     @PreAuthorize("hasRole('PACIENTE')")
@@ -152,6 +168,8 @@ public class CitaController {
             return "redirect:/cita/agendar";
         }
     }
+
+
 
     @GetMapping("/editar/{idCita}")
     @PreAuthorize("hasRole('PACIENTE')")
@@ -230,6 +248,7 @@ public class CitaController {
         }
     }
 
+
     @PostMapping("/actualizar/{idCita}")
     @PreAuthorize("hasRole('PACIENTE')")
     public String actualizar(
@@ -279,6 +298,8 @@ public class CitaController {
         return "redirect:/cita/listado";
     }
 
+
+
     @PostMapping("/cancelar/{idCita}")
     @PreAuthorize("hasRole('PACIENTE')")
     public String cancelar(
@@ -311,6 +332,8 @@ public class CitaController {
         return "redirect:/cita/listado";
     }
 
+
+
     @PostMapping("/confirmar/{idCita}")
     @PreAuthorize("hasRole('DOCTOR')")
     public String confirmarCita(
@@ -342,6 +365,7 @@ public class CitaController {
 
         return "redirect:/";
     }
+
 
     @PostMapping("/cambiar-estado/{idCita}")
     @PreAuthorize("hasRole('DOCTOR')")
@@ -388,8 +412,7 @@ public class CitaController {
                         )
                 );
 
-        if (!doctor.isActivo()
-                || !"DOCTOR".equalsIgnoreCase(doctor.getRol())) {
+        if (!doctor.isActivo() || !tieneRol(doctor, "DOCTOR")) {
 
             throw new IllegalArgumentException(
                     "El doctor seleccionado no está disponible."
@@ -417,6 +440,8 @@ public class CitaController {
         }
     }
 
+
+
     private Usuario obtenerUsuarioActual(Principal principal) {
 
         if (principal == null) {
@@ -437,5 +462,17 @@ public class CitaController {
         }
 
         return usuario;
+    }
+
+
+
+    private boolean tieneRol(Usuario usuario, String nombreRol) {
+
+        return usuario.getRoles() != null
+                && usuario.getRoles().stream()
+                        .anyMatch(rol ->
+                                rol.getNombre() != null
+                                && rol.getNombre().equalsIgnoreCase(nombreRol)
+                        );
     }
 }

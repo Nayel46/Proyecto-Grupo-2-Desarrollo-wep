@@ -1,6 +1,8 @@
+
 package com.healthnow.config;
 
 import com.healthnow.service.UsuarioDetailsService;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -55,20 +57,19 @@ public class SecurityConfig {
                 ).permitAll()
 
                 .requestMatchers("/admin/**")
-                .hasRole("ADMIN")
+                    .hasRole("ADMIN")
 
                 .requestMatchers("/doctor/**")
-                .hasRole("DOCTOR")
+                    .hasRole("DOCTOR")
 
                 .requestMatchers("/paciente/**")
-                .hasRole("PACIENTE")
+                    .hasRole("PACIENTE")
 
-                // Perfil propio: cualquier rol con sesión iniciada
                 .requestMatchers("/perfil/**")
-                .hasAnyRole("ADMIN", "DOCTOR", "PACIENTE")
+                    .hasAnyRole("ADMIN", "DOCTOR", "PACIENTE")
 
                 .requestMatchers("/especialidad/**")
-                .hasAnyRole("ADMIN", "DOCTOR", "PACIENTE")
+                    .hasAnyRole("ADMIN", "DOCTOR", "PACIENTE")
 
                 .requestMatchers(
                     "/cita/agendar",
@@ -79,7 +80,7 @@ public class SecurityConfig {
                 ).hasRole("PACIENTE")
 
                 .requestMatchers("/cita/**")
-                .hasAnyRole("PACIENTE", "DOCTOR")
+                    .hasAnyRole("PACIENTE", "DOCTOR")
 
                 .anyRequest().authenticated()
             )
